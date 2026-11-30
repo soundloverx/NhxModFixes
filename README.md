@@ -88,7 +88,15 @@ Fire and spirit damage set a creature burning, with flames, sparks and a flicker
 
 ## Repairing around you
 
-The hammer's repair tool repairs one building piece per swing. With NhxModFixes, a swing also repairs every damaged building piece within 10 m of you, for the same stamina, as long as its crafting station is in range and no ward keeps you out, as when repairing it by hand. Clicking a piece that isn't damaged repairs the ones around it. A "Repair radius" of 0 brings back the game's one piece at a time.
+The hammer's repair tool repairs one building piece per swing. With NhxModFixes, a swing also repairs every damaged building piece within 20 m of you, for the same stamina, as long as its crafting station is in range and no ward keeps you out, as when repairing it by hand. Clicking a piece that isn't damaged repairs the ones around it. A "Repair radius" of 0 brings back the game's one piece at a time.
+
+## Corpses keeping their size
+
+A creature's corpse is a separate object, which the game spawns at the creature's normal size, so a creature made bigger shrinks the moment it dies: by its stars (the game's, or Creature Level & Loot Control's 10% or more per star), or by the world's combat difficulty (Hard makes every creature 10% bigger). With NhxModFixes, its corpse keeps the creature's size until it disappears and drops its loot, the same for every player. With Creature Level & Loot Control, corpses also lose their star color; that is kept too. "Keep star size and color" off brings back the game's corpses.
+
+## Diving
+
+VikingsDoSwim lets you dive: hold its dive key and look down to go deeper, or up to come back. It takes you down or up by at most 1.25 m a second, however fast you swim, while its ascend key, or touching the bottom, pulls you back to the surface at up to 10 m a second. With NhxModFixes, you dive and come back up along where you look, at your swim speed (looking straight down goes down at full speed), and you rise to the surface no faster than your swim speed, but at least 4 m a second: vikings are still buoyant. "Dive at swim speed" and "Rise at swim speed" off bring back VikingsDoSwim's speeds. Only used when VikingsDoSwim is installed.
 
 ## Session report
 
@@ -118,7 +126,10 @@ Every 5 minutes in a world, NhxModFixes writes a line to the log with the frame 
 | Bases | Fix base loading slowdown | true | Each zone keeps its building pieces in a set, so big bases load and unload faster. |
 | Mist | Faster mist | true | The Mistlands' mist reads the mist areas' positions once and checks only the areas a particle can be in. |
 | Zones | Faster zone unloading | true | Before unloading a zone, only the objects near it are looked at closely. |
-| Repair | Repair radius | 10 | A hammer repair also repairs every damaged building piece within this many meters of you. 0 for the game's one piece at a time. |
+| Repair | Repair radius | 20 | A hammer repair also repairs every damaged building piece within this many meters of you. 0 for the game's one piece at a time. |
+| Corpses | Keep star size and color | true | A creature's corpse keeps the creature's size and star color until it disappears. |
+| Swimming | Dive at swim speed | true | VikingsDoSwim's diving goes down and up along where you look, at your swim speed. |
+| Swimming | Rise at swim speed | true | Rising to the surface after a dive is no faster than your swim speed, and at least 4 m a second. |
 | Dungeons | Dungeon fog | 100 | How thick the fog is inside dungeons, in percent of the game's. 0 removes it. |
 | Dungeons | Dungeon dust and mist | 100 | How much of the dust and drifting mist inside dungeons is kept, in percent. 0 removes them. |
 | Lights | Steady torches | false | Torches, fires, braziers, lanterns and other lasting lights stop flickering. |

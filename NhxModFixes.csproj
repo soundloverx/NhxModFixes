@@ -100,8 +100,10 @@
     <Compile Include="Fixes\AreaRepair.cs" />
     <Compile Include="Fixes\ChestUseKey.cs" />
     <Compile Include="Fixes\CollisionReuse.cs" />
+    <Compile Include="Fixes\CorpseSize.cs" />
     <Compile Include="Fixes\CraftyBoxesChests.cs" />
     <Compile Include="Fixes\DepositSupport.cs" />
+    <Compile Include="Fixes\DivingSpeed.cs" />
     <Compile Include="Fixes\DungeonAtmosphere.cs" />
     <Compile Include="Fixes\FasterMist.cs" />
     <Compile Include="Fixes\FollowDistance.cs" />

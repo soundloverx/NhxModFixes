@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.7.0
+- Ragdolls keep the creature's size until they disappear
+- VikingsDoSwim's diving goes down and up along where you look, at your swim speed
+
 ## v1.6.1
 - Repairing with the hammer also repairs every damaged building piece within a configurable range of you (provided its repair conditions are met)
 

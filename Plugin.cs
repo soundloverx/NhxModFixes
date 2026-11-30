@@ -12,23 +12,25 @@ namespace NhxModFixes
 {
     [BepInPlugin(PluginGuid, PluginName, PluginVersion)]
     [BepInDependency(Jotunn.Main.ModGuid, BepInDependency.DependencyFlags.HardDependency)]
-    // Loaded first when installed, so that Jewelcrafting's and AzuCraftyBoxes' classes can be found to patch, and
-    // RtDLegends is known to be installed
+    // Loaded first when installed, so that Jewelcrafting's and AzuCraftyBoxes' classes can be found to patch, RtDLegends
+    // is known to be installed, and VikingsDoSwim's settings can be read
     [BepInDependency("org.bepinex.plugins.jewelcrafting", BepInDependency.DependencyFlags.SoftDependency)]
     [BepInDependency("soloredis.rtdlegends", BepInDependency.DependencyFlags.SoftDependency)]
     [BepInDependency("Azumatt.AzuCraftyBoxes", BepInDependency.DependencyFlags.SoftDependency)]
+    [BepInDependency("blacks7ar.VikingsDoSwim", BepInDependency.DependencyFlags.SoftDependency)]
     // Each player's game spawns the monsters around them and moves its own player, so everyone needs the RtD limit and
     // the collisions, with the server's settings. A prefab is only found again by the games that have the fix, a
     // shared boss kill is sent from one player's game to the others', an ore deposit collapses (or not) and a tame keeps
     // its distance and a ship spares it as the game controlling them decides, and each player's game decides when
     // they're rested, how fast the fusion boxes they carry fuse, whether the RtD altars in a dungeon it rebuilds still
-    // summon their boss and how far its player's repairs reach
+    // summon their boss, how far its player's repairs reach and how fast its player dives and rises. The game creating a
+    // corpse saves its size, and every game applies it
     [NetworkCompatibility(CompatibilityLevel.EveryoneMustHaveMod, VersionStrictness.Minor)]
     public class Plugin : BaseUnityPlugin
     {
         internal const string PluginGuid = "NhxModFixes";
         private const string PluginName = "NhxModFixes";
-        private const string PluginVersion = "1.6.1";
+        private const string PluginVersion = "1.7.0";
 
         private const int DefaultMaxRtdMonsters = 3;
         private const float DefaultFollowDistance = 3f;
@@ -60,6 +62,9 @@ namespace NhxModFixes
         private ConfigEntry<bool> _fasterMist;
         private ConfigEntry<bool> _fasterZoneUnloading;
         private ConfigEntry<float> _repairRadius;
+        private ConfigEntry<bool> _keepCorpseSize;
+        private ConfigEntry<bool> _diveAtSwimSpeed;
+        private ConfigEntry<bool> _riseAtSwimSpeed;
         private ConfigEntry<KeyboardShortcut> _ignoreTamesKey;
         private ConfigEntry<int> _dungeonFog;
         private ConfigEntry<int> _dungeonDustAndMist;
@@ -87,6 +92,9 @@ namespace NhxModFixes
         internal static bool FasterMist => Instance?._fasterMist == null || Instance._fasterMist.Value;
         internal static bool FasterZoneUnloading => Instance?._fasterZoneUnloading == null || Instance._fasterZoneUnloading.Value;
         internal static float RepairRadius => Instance?._repairRadius != null ? Instance._repairRadius.Value : DefaultRepairRadius;
+        internal static bool KeepCorpseSize => Instance?._keepCorpseSize == null || Instance._keepCorpseSize.Value;
+        internal static bool DiveAtSwimSpeed => Instance?._diveAtSwimSpeed == null || Instance._diveAtSwimSpeed.Value;
+        internal static bool RiseAtSwimSpeed => Instance?._riseAtSwimSpeed == null || Instance._riseAtSwimSpeed.Value;
         internal static KeyboardShortcut IgnoreTamesKey => Instance?._ignoreTamesKey != null ? Instance._ignoreTamesKey.Value : DefaultIgnoreTamesKey;
         internal static int DungeonFog => Instance?._dungeonFog != null ? Instance._dungeonFog.Value : DefaultDungeonFog;
         internal static int DungeonDustAndMist => Instance?._dungeonDustAndMist != null ? Instance._dungeonDustAndMist.Value : DefaultDungeonDustAndMist;
@@ -349,6 +357,48 @@ namespace NhxModFixes
                     "Clicking a piece that isn't damaged repairs the ones around it. 0 repairs only the piece you aim at, " +
                     "as in the game. The server's setting applies to every player.",
                     new AcceptableValueRange<float>(0f, 30f),
+                    new ConfigurationManagerAttributes { IsAdminOnly = true }
+                )
+            );
+
+            _keepCorpseSize = Config.Bind(
+                "Corpses",
+                "Keep star size and color",
+                true,
+                new ConfigDescription(
+                    "A creature's corpse is a separate object, which the game spawns at the creature's normal size, so a " +
+                    "creature made bigger shrinks when it dies: by its stars (the game's or Creature Level & Loot " +
+                    "Control's), or by the world's combat difficulty (Hard makes every creature 10% bigger). With this, " +
+                    "its corpse keeps the creature's size until it disappears, and its star color, which corpses lose " +
+                    "with Creature Level & Loot Control. The server's setting applies to every player.",
+                    null,
+                    new ConfigurationManagerAttributes { IsAdminOnly = true }
+                )
+            );
+
+            _diveAtSwimSpeed = Config.Bind(
+                "Swimming",
+                "Dive at swim speed",
+                true,
+                new ConfigDescription(
+                    "VikingsDoSwim's diving (hold its dive key and look down, or up) takes you down or up by at most " +
+                    "1.25 m a second, however fast you swim. With this, you dive and come back up along where you look, " +
+                    "at your swim speed (with your swim skill, sprinting and its diving slowdown): looking straight down " +
+                    "goes down at full speed. Only used when VikingsDoSwim is installed. The server's setting applies to " +
+                    "every player.",
+                    null,
+                    new ConfigurationManagerAttributes { IsAdminOnly = true }
+                )
+            );
+            _riseAtSwimSpeed = Config.Bind(
+                "Swimming",
+                "Rise at swim speed",
+                true,
+                new ConfigDescription(
+                    "VikingsDoSwim's ascend key, and touching the bottom while diving, pull you back to the surface at up " +
+                    "to 10 m a second. With this, you rise no faster than your swim speed, and at least 4 m a second. " +
+                    "Only used when VikingsDoSwim is installed. The server's setting applies to every player.",
+                    null,
                     new ConfigurationManagerAttributes { IsAdminOnly = true }
                 )
             );
